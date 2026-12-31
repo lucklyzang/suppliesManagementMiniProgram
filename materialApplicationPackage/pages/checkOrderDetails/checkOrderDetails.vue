@@ -49,6 +49,26 @@
 							</view>
 						</view>
 					</view>
+					<view class="product-right product-right-other">
+						<view class="product-number-box">
+							<text>下单数量:</text>
+							<text>{{ formatCount(item.count) }}</text>
+						</view>
+						<view class="product-total-price">
+							<text>收货数量:</text>
+							<text>{{ item.receiveCount || item.receiveCount === 0 ? formatCount(item.receiveCount) : '' }}</text>
+						</view>
+					</view>
+					<view class="product-right">
+						<view class="product-number-box">
+							<text>送货数量:</text>
+							<text>{{ item.outCount || item.outCount === 0 ? formatCount(item.outCount) : '' }}</text>
+						</view>
+						<view class="product-total-price">
+							<text>收货金额:</text>
+							<text>{{ `￥${formatPrice(item.totalPrice)}` }}</text>
+						</view>
+					</view>
 					<view class="product-right">
 						<view class="product-number-box">
 							<text>数量:</text>
@@ -74,7 +94,7 @@
 						<text>{{ orderMessage['createTime'] }}</text>
 					</view>
 					<view class="create-delivery-date-right">
-						<text>交货日期:</text>
+						<text>下单日期:</text>
 						<text>{{ orderMessage['orderTime'] }}</text>
 					</view>
 				</view>
@@ -88,9 +108,15 @@
 						<text>{{ orderMessage['address'] ? orderMessage['address'] : '无' }}</text>
 					</view>
 				</view>
-				<view class="product-list remark-box">
-					<text>备注:</text>
-					<text>{{ orderMessage['remark'] ? orderMessage['remark'] : '无' }}</text>
+				<view class="remark-box-bottom">
+					<view class="remark-box">
+						<text>备注:</text>
+						<text>{{ orderMessage['remark'] ? orderMessage['remark'] : '无' }}</text>
+					</view>
+					<view class="create-person">
+						<text>创建人:</text>
+						<text>{{ orderMessage['creatorName'] ? orderMessage['creatorName'] : '无' }}</text>
+					</view>
 				</view>
 			</view>
 			<view class="delivery-information-list">
@@ -581,6 +607,9 @@
 				 border-bottom: 1px solid #BBBBBB;
 				 display: flex;
 				 align-items: center;
+				 width: 100%;
+				 overflow-x: auto;
+				 white-space: nowrap;
 				 .product-left {
 					 margin-right: 10px;
 					 image {
@@ -589,10 +618,7 @@
 					 }
 				 };
 				 .product-center {
-					 flex: 1;
-					 margin-right: 10px;
-					 overflow-x: auto;
-					 white-space: nowrap;
+					  margin-right: 10px;
 					 .product-name {
 						 overflow-x: auto;
 						 white-space: nowrap;
@@ -625,7 +651,7 @@
 					 }
 				 };
 				 .product-right {
-					 width: 110px;
+					 margin-right: 10px;
 					 display: flex;
 					 flex-direction: column;
 					 justify-content: center;
@@ -654,6 +680,17 @@
 							 };
 							 &:nth-child(2) {
 							 	color: #F44E23;
+								flex: 1;
+								word-break: break-all
+							 }
+						 }
+					 }
+				 };
+				 .product-right-other {
+					 .product-total-price {
+						 >text {
+							 &:nth-child(2) {
+								color: #101010;
 								flex: 1;
 								word-break: break-all
 							 }
@@ -726,10 +763,32 @@
 						 }
 					 }
 				};
-				.remark-box {
+				.remark-box-bottom {
 					display: flex;
 					margin-top: 10px;
-					>text {
+					.remark-box {
+						flex: 1;
+						width: 0;
+						display: flex;
+						>text {
+							 display: inline-block;
+							 font-size: 12px;
+							 &:nth-child(1) {
+								 color: #9E9E9A;
+								 margin-right: 6px;
+							 };
+							 &:nth-child(2) {
+								 word-break: break-all;
+								 flex: 1;
+								 color: #000000 !important;
+							 }
+						}
+					};
+					.create-person {
+					 flex: 1;
+					 width: 0;
+					 display: flex;
+					 >text {
 						 display: inline-block;
 						 font-size: 12px;
 						 &:nth-child(1) {
@@ -739,10 +798,11 @@
 						 &:nth-child(2) {
 							 word-break: break-all;
 							 flex: 1;
-							 color: #000000 !important;
+							 color: #101010;
 						 }
+					 }
 					}
-				}	
+				}
 			};
 			.delivery-information-list {
 				padding: 0 6px;

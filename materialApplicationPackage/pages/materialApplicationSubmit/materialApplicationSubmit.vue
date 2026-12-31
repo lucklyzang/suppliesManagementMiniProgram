@@ -47,7 +47,7 @@
 				<view class="select-box">
 					<view class="select-box-left">
 						<text>*</text>
-						<text>交货日期</text>
+						<text>下单日期</text>
 					</view>
 					<view class="select-box-center">
 							<text>{{ deliveryDate }}</text>
@@ -453,6 +453,7 @@
 						  depositPrice: '', //定金金额，单位：元
 						  fileUrl: '', //附件地址
 						  createUserType: '', //创建人类型
+							submit: true,
 						  orderType: this.isEdit ? this.orderMessage['orderType'] : this.materialApplicationOrderType, //订单类型 0-计划订单 1-临时订单
 						  version:'' 
 					};

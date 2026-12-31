@@ -63,7 +63,7 @@
 									<text>{{ item.createTime }}</text>
 								</view>
 								<view class="create-delivery-date-right">
-									<text>交货日期:</text>
+									<text>下单日期:</text>
 									<text>{{ item.orderTime }}</text>
 								</view>
 							</view>
@@ -71,13 +71,22 @@
 								<text>送货地址:</text>
 								<text>{{ item.address }}</text>
 							</view>
-							<view class="product-list remark-box">
-								<text>备注:</text>
-								<text>{{ item.remark ? item.remark : '无' }}</text>
+							<view class="remark-box-bottom">
+								<view class="remark-box">
+									<text>备注:</text>
+									<text>{{ item.remark ? item.remark : '无' }}</text>
+								</view>
+								<view class="create-person">
+									<text>创建人:</text>
+									<text>{{ item.creatorName }}</text>
+								</view>
 							</view>
 						</view>
 						<view class="order-list-bottom">
 							<view class="order-list-btn">
+								<view class="back-left" v-if="hasIntersection(['erp:check-order:check'],userPermissionInfo['permissions'])" @click.stop="auditNoPassEvent(item,index)">
+									<text>退回</text>
+								</view>
 								<view class="delete-left" v-if="hasIntersection(['erp:check-order:check'],userPermissionInfo['permissions'])" @click.stop="auditNoPassEvent(item,index)">
 									<text>不通过</text>
 								</view>
@@ -861,11 +870,44 @@
 						 .delivery-address {
 							 margin-top: 10px;
 						 };
-						 .remark-box {
+						 .remark-box-bottom {
+							 display: flex;
 							 margin-top: 10px;
-							 >text {
-								 &:nth-child(2) {
-									 color: #9E9E9A !important;
+							 .remark-box {
+								 flex: 1;
+								 width: 0;
+								 display: flex;
+								 margin-right: 6px;
+								 >text {
+									 display: inline-block;
+									 font-size: 14px;
+									 &:nth-child(1) {
+										 color: #9E9E9A;
+										 margin-right: 6px;
+									 };
+									 &:nth-child(2) {
+										 flex: 1;
+										 word-break: break-all;
+										 color: #9E9E9A;
+									 }
+								 }
+							 };
+							 .create-person {
+								 flex: 1;
+								 width: 0;
+								 display: flex;
+								 >text {
+									 display: inline-block;
+									 font-size: 14px;
+									 &:nth-child(1) {
+										 color: #9E9E9A;
+										 margin-right: 6px;
+									 };
+									 &:nth-child(2) {
+										 word-break: break-all;
+										 flex: 1;
+										 color: #101010;
+									 }
 								 }
 							 }
 						 }
@@ -877,6 +919,21 @@
 						 .order-list-btn {
 							 display: flex;
 							 align-items: center;
+							 .back-left {
+								 width: 65px;
+								 height: 28px;
+								 display: flex;
+								 align-items: center;
+								 justify-content: center;
+								 background: #E86F50;
+								 box-sizing: border-box;
+								 border-radius: 4px;
+								 margin-right: 10px;
+								 >text {
+									 font-size: 12px;
+									 color: #fff;
+								 }
+							 };
 								.delete-left {
 									 width: 65px;
 									 height: 28px;

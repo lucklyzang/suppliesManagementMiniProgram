@@ -55,7 +55,7 @@
 					</view>
 					<view class="product-right">
 						<view class="product-number-box">
-							<u-number-box v-model="item.quantity" @change="function(val){productNumberBoxChange(item,index,val)}" integer :min="0"></u-number-box>
+							<uNumberBox input-width="70" icon-style="color: #3B9DF9;font-size: 40px;" :step="1" :integer="false" :decimal-length="2" v-model="item.quantity" @change="function(val){productNumberBoxChange(item,index,val)}" :min="0"></uNumberBox>
 						</view>
 						<view class="product-total-price">
 							<text>￥</text>
@@ -131,11 +131,11 @@
 									<text>*</text>
 									<text>请输入数量:</text>
 									<u--input 
-									   v-model="item.quantity"
-										type="number"
+									  v-model="item.quantity"
+										type="digit"
 										:disabled="item.disabled"
 										placeholder="请输入数量"
-									   border="none"
+									  border="none"
 									 ></u--input>
 								</view>
 							</view>
@@ -167,10 +167,12 @@ import { mapGetters, mapMutations } from "vuex";
 import { setCache, removeAllLocalStorage } from '@/common/js/utils'
 import { getProductSimpleList, getPlanOrder } from '@/api/suppliesManagement/materialApplicationOrderForm.js'
 import navBar from "@/components/zhouWei-navBar"
+import uNumberBox from "@/components/u-number-box/u-number-box"
 import _ from 'lodash'
 export default {
   components: {
-		navBar
+		navBar,
+		uNumberBox
   },
   data() {
     return {
@@ -443,7 +445,7 @@ export default {
 		 
 		 // 产品步进器change事件
 		 productNumberBoxChange(item,index,val) {
-			 console.log('dasd1',item,val);
+			 console.log('变了',item,index,val);
 			 if (val['value'] == 0) {
 				 this.chooseMaterialList.splice(index,1);
 			 };
@@ -501,7 +503,7 @@ export default {
 		 
 		 // 添加确认事件
 		 addSureEvent () {
-			 const regex = /^(0|[1-9]\d*)$/;
+			 const regex = /^\d+(\.\d+)?$/;
 			 let temporaryMaterialList = this.originalMaterialList.filter((item) => { return item['checked'] === true && !item.disabled });
 			 let count = temporaryMaterialList.some((item)=> {return item.checked == true && !item.disabled});
 			 let isSomeZero = temporaryMaterialList.some((item)=> {return item.quantity === ''});
@@ -522,7 +524,7 @@ export default {
 			 };
 			 if (is‌NoValid) {
 				this.$refs.uToast.show({
-					message: '请输入正确的产品数量(正整数和0)',
+					message: '请输入正确的产品数量(正整数、小数和0)',
 					position: 'center'
 				});
 				return;
@@ -1117,7 +1119,8 @@ page {
 							 };
 							 .u-number-box__input {
 								 border-radius: 5px;
-								 height: 25px !important;
+								 height: 30px !important;
+								 margin: 0 4px !important;
 								 background: #fff !important; 
 								 border: 1px solid #9EA1B6 !important;
 								 font-size: 14px !important;

@@ -50,7 +50,7 @@
 									<text>{{ item.createTime }}</text>
 								</view>
 								<view class="create-delivery-date-right">
-									<text>交货日期:</text>
+									<text>下单日期:</text>
 									<text>{{ item.orderTime }}</text>
 								</view>
 							</view>
@@ -58,9 +58,15 @@
 								<text>送货地址:</text>
 								<text>{{ item.address }}</text>
 							</view>
-							<view class="product-list remark-box">
-								<text>备注:</text>
-								<text>{{ item.remark ? item.remark : '无' }}</text>
+							<view class="remark-box-bottom">
+								<view class="remark-box">
+									<text>备注:</text>
+									<text>{{ item.remark ? item.remark : '无' }}</text>
+								</view>
+								<view class="create-person">
+									<text>创建人:</text>
+									<text>{{ item.creatorName }}</text>
+								</view>
 							</view>
 						</view>
 						<view class="order-list-bottom">
@@ -564,11 +570,44 @@
 						 .delivery-address {
 							 margin-top: 10px;
 						 };
-						 .remark-box {
+						 .remark-box-bottom {
+							 display: flex;
 							 margin-top: 10px;
-							 >text {
-								 &:nth-child(2) {
-									 color: #9E9E9A !important;
+							 .remark-box {
+								 flex: 1;
+								 width: 0;
+								 display: flex;
+								 margin-right: 6px;
+								 >text {
+									 display: inline-block;
+									 font-size: 14px;
+									 &:nth-child(1) {
+										 color: #9E9E9A;
+										 margin-right: 6px;
+									 };
+									 &:nth-child(2) {
+										 flex: 1;
+										 word-break: break-all;
+										 color: #9E9E9A;
+									 }
+								 }
+							 };
+							 .create-person {
+								 flex: 1;
+								 width: 0;
+								 display: flex;
+								 >text {
+									 display: inline-block;
+									 font-size: 14px;
+									 &:nth-child(1) {
+										 color: #9E9E9A;
+										 margin-right: 6px;
+									 };
+									 &:nth-child(2) {
+										 word-break: break-all;
+										 flex: 1;
+										 color: #101010;
+									 }
 								 }
 							 }
 						 }
