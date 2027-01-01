@@ -131,11 +131,12 @@
 									<text>*</text>
 									<text>请输入数量:</text>
 									<u--input 
-									  v-model="item.quantity"
+										v-model="item.quantity"
 										type="digit"
 										:disabled="item.disabled"
 										placeholder="请输入数量"
-									  border="none"
+										border="none"
+										@blur="quantityInputHandleBlur(index)"
 									 ></u--input>
 								</view>
 							</view>
@@ -280,6 +281,26 @@ export default {
 				 }
 			 }
 		 },
+		 
+		// 添加产品数量输入框格式化事件
+		quantityInputHandleBlur(index) {
+			const item = this.materialList[index];
+			const val = item.quantity;
+			// 空值直接设为 0.00
+			if (val === '' || val === null || val === undefined) {
+			  item.quantity = '0.00'
+			  return
+			};
+			const num = Number(val);
+			// 非数字也兜底为 0.00
+			if (isNaN(num)) {
+			  item.quantity = '0.00'
+			  return
+			};
+			// 正常数字统一格式化两位小数
+			const value = Math.round(num * 100) / 100;
+			item.quantity = value.toFixed(2)
+		},
 		 
 		 // 查询订单详情
 		 getPlanOrderEvent(id) {
