@@ -55,7 +55,8 @@
 					</view>
 					<view class="product-right">
 						<view class="product-number-box">
-							<uNumberBox input-width="70" icon-style="color: #3B9DF9;font-size: 40px;" :step="1" :integer="false" :decimal-length="2" v-model="item.quantity" @change="function(val){productNumberBoxChange(item,index,val)}" :min="0"></uNumberBox>
+							<uNumberBox input-width="70" iconSize="25px" iconColor="#3B9DF9" :iconBold="true" :step="1" :integer="false" :decimal-length="2" v-model="item.quantity" @change="function(val){productNumberBoxChange(item,index,val)}" :min="0">
+							</uNumberBox>
 						</view>
 						<view class="product-total-price">
 							<text>￥</text>
@@ -586,6 +587,12 @@ export default {
 		 addProductItemEvent(item,index) {
 			 if (!this.materialList[index]['disabled']) {
 				 this.materialList[index]['checked'] = !this.materialList[index]['checked'];
+				 const item = this.materialList[index];
+				 const val = item.quantity;
+				 // 格式化为 0.00
+				 if (val === '' || val === null || val === undefined || val === 0) {
+				   item.quantity = '0.00'
+				 }
 			 }
 		 },
 		 

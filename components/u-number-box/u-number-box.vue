@@ -12,7 +12,13 @@
         @touchend="onTouchEnd"
         @touchmove="onTouchEnd"
       >
-        <view class="u-number-box__icon" :style="iconStyle">−</view>
+        <u-icon
+          :name="minusIcon"
+          :size="finalIconSize"
+          :color="finalIconColor"
+          :top="iconTop"
+          :bold="iconBold"
+        />
       </view>
     </slot>
 
@@ -46,7 +52,13 @@
         @touchend="onTouchEnd"
         @touchmove="onTouchEnd"
       >
-        <view class="u-number-box__icon" :style="iconStyle">+</view>
+        <u-icon
+          :name="plusIcon"
+          :size="finalIconSize"
+          :color="finalIconColor"
+          :top="iconTop"
+          :bold="iconBold"
+        />
       </view>
     </slot>
   </view>
@@ -71,23 +83,33 @@ export default {
     cursorSpacing: { type: [String, Number], default: 100 },
     asyncChange: { type: Boolean, default: false },
     immediateChange: { type: Boolean, default: false },
-    // 新增：是否用 key 重建兜底。若你的平台实测 key++ 无效，置 false 即可
     forceRebuild: { type: Boolean, default: true },
 
-    // 样式
+    // ===== 尺寸 / 背景（按钮与输入框共用）=====
     buttonSize: { type: [String, Number], default: 28 },
     inputWidth: { type: [String, Number], default: 40 },
     bgColor: { type: String, default: '#f2f3f5' },
-    color: { type: String, default: '#323233' },
-    iconStyle: { type: String, default: '' }
+
+    // ===== 输入框文字（与图标完全独立）=====
+    // 只作用于 input 的文字颜色和字号
+    inputColor: { type: String, default: '#323233' },
+    inputFontSize: { type: [String, Number], default: '28rpx' },
+
+    // ===== 加减图标（与输入框文字互不影响）=====
+    minusIcon: { type: String, default: 'minus' },   // 可选 plus-circle / minus-circle 等
+    plusIcon: { type: String, default: 'plus' },
+    iconSize: { type: [String, Number], default: '' },  // 空 = 跟随 buttonSize 自动推导
+    iconColor: { type: String, default: '' },           // 空 = 跟随 inputColor
+    iconTop: { type: [String, Number], default: 0 },    // 垂直居中微调
+    iconBold: { type: Boolean, default: false }
   },
   data() {
     return {
       currentValue: '',
       longPressTimer: null,
       blurTimer: null,
-      isFocused: false, // 关键：聚焦锁，杜绝输入期被格式化
-      inputKey: 0       // 新增：仅在终态写入时递增
+      isFocused: false,
+      inputKey: 0
     };
   },
   computed: {
@@ -112,27 +134,39 @@ export default {
         !isNaN(Number(this.decimalLength))
       );
     },
-    // 改动：不再用 type="number"。number 在移动端打不开小数点，且 iOS 有特殊处理逻辑
     inputType() {
-      if (this.integer) return 'number';   // 纯整数场景保留数字键盘
-      return 'digit';                        // 带小数点必须 digit，number 无法输入小数点
-      // 若 iOS 仍有异常，可整体改为 'text'，靠 filter() 的正则做字符白名单
+      if (this.integer) return 'number';
+      return 'digit';
     },
+
+    // 图标尺寸：显式传入优先，否则按 buttonSize 的 50% 推导
+    finalIconSize() {
+      if (this.iconSize !== '' && this.iconSize !== null && this.iconSize !== undefined) {
+        return this.iconSize;
+      }
+      const n = Number(String(this.buttonSize).replace(/[^\d.]/g, ''));
+      return isNaN(n) ? 16 : Math.round(n * 0.5);
+    },
+    // 图标颜色：显式传入优先，否则复用输入框文字色
+    finalIconColor() {
+      return this.iconColor || this.inputColor;
+    },
+
     btnStyle() {
       const size = this.addUnit(this.buttonSize);
-      return { width: size, height: size, 'background-color': this.bgColor, color: this.color };
+      return { width: size, height: size, 'background-color': this.bgColor };
     },
     inputStyle() {
       return {
         width: this.addUnit(this.inputWidth),
         height: this.addUnit(this.buttonSize),
         'background-color': this.bgColor,
-        color: this.color
+        color: this.inputColor,
+        'font-size': this.addUnit(this.inputFontSize)
       };
     }
   },
   watch: {
-    // 聚焦期间一律不覆盖内部值，否则父级回传的 4.00 会打断删除
     value(val) {
       if (this.isFocused) return;
       const formatted = this.format(val === '' || val === null || val === undefined ? this.min : val);
@@ -155,7 +189,6 @@ export default {
       return /^\d+(\.\d+)?$/.test(String(v)) ? `${v}px` : String(v);
     },
 
-    // 仅过滤非法字符 + 截断到 decimalLength 位，绝不补零
     filter(val) {
       let s = String(val).replace(/[^\d.]/g, '');
       if (this.integer) return s.replace(/\./g, '');
@@ -170,7 +203,6 @@ export default {
       return s;
     },
 
-    // 终态格式化：过滤 + 钳制 + 补零
     format(val) {
       let s = this.filter(val);
       if (s === '' || s === '.') return this.padZero(String(this.min));
@@ -188,12 +220,6 @@ export default {
       return `${i}.${(d + '0'.repeat(len)).slice(0, len)}`;
     },
 
-    /**
-     * 核心修复：统一终态写入
-     * 1) 同帧赋值易被虚拟 DOM diff 跳过，必须放进 $nextTick
-     * 2) 值与当前相同时完全不会触发更新，先置空制造一次真实变更
-     * 3) 原生 input 不回写时用 key 重建兜底（可用 forceRebuild 关闭）
-     */
     setFinalValue(after, rebuild = true) {
       if (this.currentValue === after) {
         if (!rebuild) return;
@@ -216,19 +242,15 @@ export default {
       this.$emit('focus', { value: this.currentValue });
     },
 
-    // 输入阶段只做 filter，不调用 format、不写回带零的值
     onInput(e) {
       const raw = (e && e.detail && typeof e.detail.value !== 'undefined')
         ? e.detail.value
         : this.currentValue;
       const filtered = this.filter(raw);
-      // 允许清空与保留小数点中间态，不做 min 兜底
       this.currentValue = filtered;
       if (this.immediateChange && !this.asyncChange) {
         this.$emit('change', { value: filtered, source: 'input' });
       }
-      // 新增：微信小程序支持 return 字符串直接替换输入框内容，
-      // 用于处理 iOS 智能标点导致的连续 delete 等异常（其他平台忽略返回值）
       if (filtered !== raw) return filtered;
     },
 
@@ -239,9 +261,9 @@ export default {
       clearTimeout(this.blurTimer);
       this.blurTimer = setTimeout(() => {
         this.blurTimer = null;
-        this.isFocused = false;           // 先解锁，避免后续父级回传被拦
-        const after = this.format(raw);   // 此处才补零
-        this.setFinalValue(after);        // ← 改动点
+        this.isFocused = false;
+        const after = this.format(raw);
+        this.setFinalValue(after);
         if (!this.asyncChange) {
           this.$emit('input', after);
           this.$emit('update:modelValue', after);
@@ -261,7 +283,7 @@ export default {
         this.blurTimer = null;
         this.isFocused = false;
         const after = this.format(raw);
-        this.setFinalValue(after);        // ← 改动点（原为 0ms 裸赋值）
+        this.setFinalValue(after);
         if (!this.asyncChange) {
           this.$emit('input', after);
           this.$emit('update:modelValue', after);
@@ -272,14 +294,15 @@ export default {
       }, 50);
     },
 
-    // 步进按钮：非聚焦态，直接走 format
     changeStep(dir) {
       if (dir > 0 && this.isPlusDisabled) return;
       if (dir < 0 && this.isMinusDisabled) return;
-      const base = Number(this.currentValue) || 0;
-      const next = base + dir * Number(this.step);
+      const raw = this.filter(this.currentValue);
+      const base = raw === '' || raw === '.' ? Number(this.min) : Number(raw);
+      const next = dir > 0 ? base + Number(this.step) : base - Number(this.step);
       const after = this.format(String(next));
-      this.setFinalValue(after);          // ← 改动点
+      this.currentValue = after;
+      this.setFinalValue(after, false);
       if (!this.asyncChange) {
         this.$emit('input', after);
         this.$emit('update:modelValue', after);
@@ -312,7 +335,6 @@ export default {
 .u-number-box {
   display: flex;
   align-items: center;
-  line-height: 1;
 
   &__btn {
     display: flex;
@@ -321,25 +343,19 @@ export default {
     box-sizing: border-box;
     flex-shrink: 0;
     user-select: none;
-    margin-top: -4px;
 
     &.is-disabled { opacity: 0.4; }
   }
 
-  &__icon { display: block; line-height: 1; }
-
   &__input {
     box-sizing: border-box;
     text-align: center;
-    font-size: 28rpx;
     border: none;
     outline: none;
     padding: 0;
     line-height: normal;
-    vertical-align: middle;
     margin: 0 2rpx;
     flex-shrink: 0;
-    /* 新增：去除 iOS 默认样式干扰 */
     -webkit-appearance: none;
     border-radius: 0;
   }
